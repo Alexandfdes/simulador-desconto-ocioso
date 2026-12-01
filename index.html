@@ -228,7 +228,6 @@ td{padding:0}
         <div class="campo"><label class="rotulo" for="servico">Serviço (R$)</label><input id="servico" type="number" min="0" step="0.01" inputmode="decimal"></div>
         <div class="campo"><label class="rotulo" for="produto">Produto (R$)</label><input id="produto" type="number" min="0" step="0.01" inputmode="decimal"></div>
         <div class="campo"><label class="rotulo" for="custo">Custo do produto (R$)</label><input id="custo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Não informado"></div>
-        <div class="campo"><label class="rotulo" for="comboPct">Desconto do combo (%)</label><input id="comboPct" type="number" min="0" max="90" step="1" inputmode="numeric"></div>
       </div>
       <p class="dica">Preço cheio (P) = serviço + produto. Sem o custo (v), não há promoção.</p>
       <p class="erro" id="erro-combo" aria-live="polite" hidden></p>
@@ -302,9 +301,7 @@ td{padding:0}
         <li>Vem de exigir que o lucro com a promoção não fique abaixo do lucro sem ela:<br>(x + g)(P(1 − d) − v) ≥ x(P − v)<br>(x + g)(P − v) − (x + g)·P·d ≥ x(P − v)<br>g(P − v) ≥ (x + g)·P·d; dividindo por (x + g)·P, que é positivo: d ≤ g ÷ (x + g) × (P − v) ÷ P.</li>
         <li>x é a média semanal dos atendimentos concluídos que começaram na faixa, com os barbeiros que fazem o combo. Entram os 8 últimos dias desse dia da semana, menos aqueles em que esses barbeiros não concluíram nenhum atendimento (tratados como dia fechado); os que sobram são as semanas com atendimento. Se sobrarem menos de 4, não há sugestão.</li>
         <li>A faixa está vazia quando a ocupação fica abaixo de 30% do tempo disponível.</li>
-        <li>P é o preço cheio, mesmo no dia em que o combo já dá desconto. Assim o limite mostrado nunca passa do verdadeiro.</li>
         <li>O campo aceita o inteiro de baixo do limite, até o teto de 90%. Arredondar para cima passaria do lucro.</li>
-        <li>A promoção não se soma ao desconto do combo: vale o maior. Por isso ela precisa passar dele.</li>
       </ul>
       <p class="formula-grande">g ≥ x · d · P ÷ (P(1 − d) − v), se P(1 − d) &gt; v</p>
       <p class="dica">Isolando g, sai a leitura inversa do artigo: quantos clientes novos um desconto escolhido precisa trazer. O sistema ainda não mostra essa conta; ela aparece na conta da faixa.</p>
@@ -362,8 +359,8 @@ td{padding:0}
   // O do artigo abre sem desconto próprio; os outros dois têm 10% para ilustrar a limitação (j).
   const COMBOS = [
     { nome: 'Corte + Pomada', servico: 6000, produto: 4000, custo: 3000, pct: 0 },
-    { nome: 'Barba + Óleo', servico: 3500, produto: 3000, custo: 2000, pct: 10 },
-    { nome: 'Corte e barba + Balm', servico: 7000, produto: 3000, custo: 1200, pct: 10 },
+    { nome: 'Barba + Óleo', servico: 3500, produto: 3000, custo: 2000, pct: 0 },
+    { nome: 'Corte e barba + Balm', servico: 7000, produto: 3000, custo: 1200, pct: 0 },
   ];
   const cfg = {
     combo: Object.assign({}, COMBOS[0]),
@@ -453,7 +450,7 @@ td{padding:0}
     const meio = {
       ok: () => `<span class="cel-main">até ${textoPct(a.limiteDecimos)}${cfg.g > a.cabem ? '<span aria-hidden="true">*</span>' : ''}</span>`,
       cheio: () => '<span class="cel-txt"><span class="longo">preço </span>normal</span>',
-      'sem-espaco': () => '<span class="cel-txt"><span class="longo">não passa do combo</span><span class="curto">≤ combo</span></span>',
+      'sem-espaco': () => '<span class="cel-txt">abaixo de 1%</span>',
       'sem-margem': () => '<span class="cel-txt">sem margem</span>',
       'sem-custo': () => '<span class="cel-txt">sem custo</span>',
       'sem-historico': () => '<span class="cel-txt">sem histórico</span>',
@@ -466,7 +463,7 @@ td{padding:0}
     const base = `ocupação ${a.ocupacaoPct}%`;
     if (a.tipo === 'ok') return `${base}, desconto máximo ${textoPct(a.limiteDecimos)}${cfg.g > a.cabem ? `, antes da capacidade; só cabem ${a.cabem} clientes novos, e o sistema não confere` : ''}`;
     if (a.tipo === 'cheio') return `${base}, preço normal`;
-    if (a.tipo === 'sem-espaco') return `${base}, o combo já dá desconto igual ou maior`;
+    if (a.tipo === 'sem-espaco') return `${base}, limite abaixo de 1%`;
     if (a.tipo === 'sem-margem') return `${base}, custo igual ou maior que o preço, sem margem`;
     if (a.tipo === 'sem-custo') return `${base}, falta o custo do produto`;
     return `${base}, preço zero`;
@@ -530,10 +527,10 @@ td{padding:0}
       ${linha('Margem do combo', semMargem ? '0%' : textoPct(emDecimos({ num: P - v, den: P })), `(P − v) ÷ P = (${reais(P)} − ${reais(v)}) ÷ ${reais(P)}`)}`;
 
     if (a.tipo === 'sem-espaco' || a.tipo === 'sem-margem') {
-      const sob = semMargem ? 'custo ≥ preço cheio' : `o combo já dá ${c.pct}%`;
+      const sob = semMargem ? 'custo ≥ preço cheio' : 'abaixo de 1%';
       const motivo = semMargem
         ? 'O custo do produto é igual ou maior que o preço cheio: não sobra margem para desconto.'
-        : `O campo aceitaria no máximo ${a.limitePct}% (o limite exato é ${textoPct(a.limiteDecimos)}), e isso não passa do desconto que o combo já dá (${c.pct}%). A promoção não mudaria o preço.`;
+        : `O limite exato é ${textoPct(a.limiteDecimos)}, abaixo de 1%: não há desconto inteiro que mantenha o lucro.`;
       pl += `<div class="destaque"><dt>Desconto máximo<span class="formula">parcela × margem</span></dt><dd><span class="grande">${textoPct(a.limiteDecimos)}</span><span class="sob">${sob}</span></dd></div>`;
       $('conta').innerHTML = h + px + pl + `</dl><p class="caixa">${motivo}</p></section>`;
       return;
@@ -595,7 +592,7 @@ td{padding:0}
     let erro = '';
     if (campo.value.trim() === '' || !Number.isInteger(pct)) erro = 'Use um número inteiro.';
     else if (pct > a.limitePct) erro = `O limite deste horário é ${a.limitePct}%. Mais que isso, a promoção dá prejuízo.`;
-    else if (pct <= c.pct) erro = `O combo já tem ${c.pct}% de desconto (campo “Desconto do combo”, à esquerda). A promoção só vale se for maior: digite de ${c.pct + 1}% a ${a.limitePct}%, ou volte aquele campo para 0.`;
+    else if (pct <= c.pct) erro = 'O desconto precisa ser de pelo menos 1%.';
     const caixaErro = $('erro-escolha'), previa = $('previa'), linhas = $('linhas-escolha'), dicaCap = $('dica-cap');
     if (erro) {
       previa.textContent = ''; linhas.innerHTML = ''; dicaCap.hidden = true;
@@ -688,13 +685,12 @@ td{padding:0}
     c.nome = n >= 0 ? COMBOS[n].nome : null;
     $('combos').innerHTML = COMBOS.map((k, m) => `<button type="button" class="chip" data-combo="${m}" aria-pressed="${m === n}">${k.nome}</button>`).join('');
   }
-  const CAMPOS_COMBO = ['servico', 'produto', 'custo', 'comboPct'];
+  const CAMPOS_COMBO = ['servico', 'produto', 'custo'];
   function preencherCombo() {
     const c = cfg.combo;
     $('servico').value = (c.servico / 100).toFixed(2);
     $('produto').value = (c.produto / 100).toFixed(2);
     $('custo').value = c.custo === null ? '' : (c.custo / 100).toFixed(2);
-    $('comboPct').value = String(c.pct);
     CAMPOS_COMBO.forEach((id) => $(id).setAttribute('aria-invalid', 'false'));
     $('erro-combo').hidden = true;
   }
@@ -705,7 +701,7 @@ td{padding:0}
       const el = $(id), t = el.value.trim();
       const ruim = (el.validity && el.validity.badInput) || (t !== '' && !(Number(t) >= 0)) || (t === '' && (id === 'servico' || id === 'produto'));
       el.setAttribute('aria-invalid', String(Boolean(ruim)));
-      if (ruim) { if (id === 'comboPct') ruimPct = true; else ruimReais = true; }
+      if (ruim) ruimReais = true;
     });
     const erro = $('erro-combo');
     if (ruimReais || ruimPct) {
@@ -719,7 +715,7 @@ td{padding:0}
       servico: reaisDoCampo($('servico')) ?? 0,
       produto: reaisDoCampo($('produto')) ?? 0,
       custo: reaisDoCampo($('custo')),
-      pct: entre(inteiro($('comboPct').value, 0), 0, 90),
+      pct: 0,
     };
     renderChips();
     renderTudo();
@@ -778,7 +774,6 @@ td{padding:0}
     const t = e.target;
     if (t.id === 'barbeiros') t.value = String(cfg.barbeiros);
     else if (t.id === 'duracao') t.value = String(cfg.duracao);
-    else if (t.id === 'comboPct' && t.getAttribute('aria-invalid') !== 'true') t.value = String(cfg.combo.pct);
     else if (t.dataset && t.dataset.a) { const [i, j] = t.dataset.a.split('-').map(Number); t.value = String(cfg.dias[i].atendidos[j]); }
     else if (t.dataset && t.dataset.s !== undefined) t.value = String(cfg.dias[Number(t.dataset.s)].semanas);
     else if (t.id === 'escolhido') atualizarEscolha(true);
