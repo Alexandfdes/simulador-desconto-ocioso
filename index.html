@@ -595,7 +595,7 @@ td{padding:0}
     let erro = '';
     if (campo.value.trim() === '' || !Number.isInteger(pct)) erro = 'Use um número inteiro.';
     else if (pct > a.limitePct) erro = `O limite deste horário é ${a.limitePct}%. Mais que isso, a promoção dá prejuízo.`;
-    else if (pct <= c.pct) erro = `O combo já dá ${c.pct}% nesse dia: a promoção precisa passar disso.`;
+    else if (pct <= c.pct) erro = `O combo já tem ${c.pct}% de desconto (campo “Desconto do combo”, à esquerda). A promoção só vale se for maior: digite de ${c.pct + 1}% a ${a.limitePct}%, ou volte aquele campo para 0.`;
     const caixaErro = $('erro-escolha'), previa = $('previa'), linhas = $('linhas-escolha'), dicaCap = $('dica-cap');
     if (erro) {
       previa.textContent = ''; linhas.innerHTML = ''; dicaCap.hidden = true;
