@@ -180,11 +180,24 @@ td{padding:0}
 .sens td.atual{background:var(--idle-bg);color:var(--idle-ink);font-weight:600}
 .sens td.cruz{outline:2px solid var(--focus);outline-offset:-2px;font-weight:700}
 
+/* Seções que abrem e fecham */
+.dobra{padding:0;gap:0}
+.dobra > summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:8px}
+.dobra > summary::-webkit-details-marker{display:none}
+.dobra > summary::after,.passos > summary::after{content:"+";font-size:18px;line-height:1;color:var(--ink-4)}
+.dobra[open] > summary::after,.passos[open] > summary::after{content:"−"}
+.dobra > summary:hover h2{color:var(--accent-ink)}
+.dobra-in{padding:0 16px 16px;display:grid;gap:12px;min-width:0}
+.passos{border-top:1px solid var(--line);padding-top:12px}
+.passos > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--accent-ink)}
+.passos > summary::-webkit-details-marker{display:none}
+.passos-in{display:grid;gap:16px;margin-top:12px}
+.resumo{display:flex;flex-wrap:wrap;gap:12px 32px}
+.resumo > div{display:grid;gap:2px}
+.resumo-rot{font-size:12px;color:var(--ink-4)}
+.grande.aviso{color:var(--warn-ink)}
 /* Notas */
-.notas{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
-@media (max-width:760px){.notas{grid-template-columns:minmax(0,1fr)}}
-.notas > div{min-width:0}
-.notas ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--ink-3);max-width:68ch}
+.notas ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--ink-3);max-width:68ch}
 .formula-grande{margin:8px 0 0;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 
 @media (prefers-reduced-motion:no-preference){.chip,.cel,.aba{transition:background-color .12s,border-color .12s}}
@@ -200,10 +213,8 @@ td{padding:0}
 
 <main class="pagina">
   <div class="cabeca">
-    <p class="trilha">Combos › Promoções</p>
     <h1>Promoções em horários vazios</h1>
-    <p class="sub">Os horários de um combo que ficaram vazios nas últimas 8 semanas, com o maior desconto que ainda mantém o lucro. O dono escolhe o desconto e ativa; nada entra no site sozinho.</p>
-    <p class="dica">Simulador do artigo “Desconto máximo em horários ociosos de barbearias”. Toque numa faixa verde da matriz para ver a conta passo a passo; a faixa que abre selecionada, segunda à tarde, é o exemplo resolvido no artigo.</p>
+    <p class="sub">O maior desconto que ainda mantém o lucro em cada horário vazio. Clique numa faixa verde da matriz; a que abre marcada, segunda à tarde, é o exemplo do artigo.</p>
   </div>
 
   <div class="grade">
@@ -219,7 +230,7 @@ td{padding:0}
         <div class="campo"><label class="rotulo" for="custo">Custo do produto (R$)</label><input id="custo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Não informado"></div>
         <div class="campo"><label class="rotulo" for="comboPct">Desconto do combo (%)</label><input id="comboPct" type="number" min="0" max="90" step="1" inputmode="numeric"></div>
       </div>
-      <p class="dica">O preço cheio (P) é o serviço mais o produto, sem desconto nenhum. Sem o custo (v), a promoção do combo fica bloqueada. O desconto do combo não se soma à promoção nem muda o limite: ela só vale se passar dele.</p>
+      <p class="dica">Preço cheio (P) = serviço + produto. Sem o custo (v), não há promoção.</p>
       <p class="erro" id="erro-combo" aria-live="polite" hidden></p>
       <div class="campo">
         <label class="rotulo" for="g">Clientes novos que uma promoção traz</label>
@@ -230,13 +241,13 @@ td{padding:0}
           <option value="5">5 por semana, no horário</option>
           <option value="6">6 por semana, no horário</option>
         </select>
-        <p class="dica">É uma estimativa (g): quanto mais clientes novos, maior o desconto aceito. Na dúvida, fique no 4.</p>
+        <p class="dica">É uma estimativa (g). Na dúvida, 4.</p>
       </div>
       <div class="duas">
         <div class="campo"><label class="rotulo" for="barbeiros">Barbeiros no serviço</label><input id="barbeiros" type="number" min="1" max="10" step="1" inputmode="numeric"></div>
         <div class="campo"><label class="rotulo" for="duracao">Minutos por atendimento</label><input id="duracao" type="number" min="10" max="240" step="5" inputmode="numeric"></div>
       </div>
-      <p class="dica">Expediente das 9h às 20h, de segunda a sábado. Aqui a ocupação sai de atendimentos × minutos; no sistema, dos minutos marcados na agenda.</p>
+      <p class="dica">Expediente das 9h às 20h, de segunda a sábado.</p>
     </section>
 
     <div class="coluna">
@@ -257,11 +268,11 @@ td{padding:0}
         </div>
         <div class="rolagem" id="matriz"></div>
         <div class="legenda" id="legenda">
-          <span><span class="amostra amostra-ok"></span>Vazia: aceita promoção até o limite</span>
-          <span><span class="amostra amostra-cheia"></span>Preço normal: ocupação de 30% ou mais</span>
-          <span><span class="amostra amostra-bloq"></span>Sem sugestão: pouco histórico, preço zero, sem margem ou o limite não passa do combo</span>
+          <span><span class="amostra amostra-ok"></span>Vazia (abaixo de 30%): aceita promoção</span>
+          <span><span class="amostra amostra-cheia"></span>Preço normal</span>
+          <span><span class="amostra amostra-bloq"></span>Sem sugestão</span>
           <span id="leg-aviso" hidden><span class="amostra amostra-aviso"></span>Falta o custo do produto</span>
-          <span id="leg-cap" hidden>* g passa do tempo livre da faixa; a conta mostra o limite com a capacidade</span>
+          <span id="leg-cap" hidden>* os clientes novos não cabem todos na faixa</span>
         </div>
         <p class="sr" id="aviso-sel" aria-live="polite"></p>
       </section>
@@ -273,19 +284,18 @@ td{padding:0}
       <h2 id="t-conta">Conta da faixa</h2>
       <div id="conta"></div>
     </section>
-    <section class="cartao" aria-labelledby="t-sens">
-      <div class="linha-titulo">
-        <h2 id="t-sens">Sensibilidade: desconto máximo por x e g</h2>
-        <div class="abas" role="group" aria-label="Margem da tabela"><button type="button" class="aba" id="sens-combo" data-sens="combo" aria-pressed="true">Combo (70%)</button><button type="button" class="aba" data-sens="servico" aria-pressed="false">Só serviço (100%)</button></div>
-      </div>
-      <div class="rolagem" id="sens"></div>
-      <p class="dica" id="sens-dica"></p>
-    </section>
-  </div>
-
-  <section class="cartao notas" aria-label="Como funciona">
-    <div>
-      <h2>Como o sistema calcula</h2>
+    <div class="coluna">
+      <details class="cartao dobra">
+        <summary><h2 id="t-sens">Tabela de sensibilidade</h2></summary>
+        <div class="dobra-in">
+          <div class="abas" role="group" aria-label="Margem da tabela"><button type="button" class="aba" id="sens-combo" data-sens="combo" aria-pressed="true">Combo (70%)</button><button type="button" class="aba" data-sens="servico" aria-pressed="false">Só serviço (100%)</button></div>
+          <div class="rolagem" id="sens"></div>
+          <p class="dica" id="sens-dica"></p>
+        </div>
+      </details>
+      <details class="cartao dobra notas">
+        <summary><h2>Como o sistema calcula</h2></summary>
+        <div class="dobra-in">
       <p class="formula-grande">d ≤ g ÷ (x + g) × (P − v) ÷ P</p>
       <p class="dica">Por semana, na faixa: x = clientes que já pagavam o preço cheio; g = clientes novos que a promoção traz; P = preço cheio e v = custo do produto, em R$ por atendimento do combo; d = desconto em fração (50% = 0,5).</p>
       <ul>
@@ -298,9 +308,11 @@ td{padding:0}
       </ul>
       <p class="formula-grande">g ≥ x · d · P ÷ (P(1 − d) − v), se P(1 − d) &gt; v</p>
       <p class="dica">Isolando g, sai a leitura inversa do artigo: quantos clientes novos um desconto escolhido precisa trazer. O sistema ainda não mostra essa conta; ela aparece na conta da faixa.</p>
-    </div>
-    <div>
-      <h2>Limitações</h2>
+        </div>
+      </details>
+      <details class="cartao dobra notas">
+        <summary><h2>Limitações</h2></summary>
+        <div class="dobra-in">
       <ul>
         <li>g é uma estimativa, não uma medida. O sistema grava qual promoção trouxe cada agendamento, para medir depois.</li>
         <li>Os números desta página são de exemplo.</li>
@@ -312,8 +324,10 @@ td{padding:0}
         <li>Não considera o cliente que troca um horário cheio pelo da promoção.</li>
         <li>x conta todos os atendimentos da faixa, não só os do combo. A conta supõe que todos pagariam o combo com desconto, o que deixa o limite do lado seguro.</li>
       </ul>
+        </div>
+      </details>
     </div>
-  </section>
+  </div>
 </main>
 
 <script>
@@ -492,71 +506,72 @@ td{padding:0}
     }
     const bandaMin = minutos(f);
     const vazia = a.tipo !== 'cheio';
-    h += `<section class="bloco"><h3>De onde vem o x</h3><dl class="linhas">
+    // px: de onde vem o x; pl: o limite. No caso normal os dois ficam no passo a passo recolhido.
+    let px = `<section class="bloco"><h3>De onde vem o x</h3><dl class="linhas">
       ${linha('Atendimentos concluídos na faixa', `${a.A} em ${a.S} semanas`)}
       ${linha('x: média por semana', textoX(a), `${a.A} ÷ ${a.S}`)}
       ${linha('Ocupação', `${a.ocupacaoPct}% ${vazia ? pill('ok', 'vazia') : pill('neutro', 'não está vazia')}`, `${a.A} × ${cfg.duracao} min ÷ (${a.S} × ${bandaMin} min × ${nBarbeiros()})`)}
     </dl></section>`;
-    if (motivoS) h += `<p class="caixa">${motivoS}</p>`;
+    if (motivoS) px += `<p class="caixa">${motivoS}</p>`;
     if (a.tipo === 'cheio') {
-      if (a.ocupado > a.disponivel) h += `<p class="caixa caixa-aviso">Pela fórmula, a ocupação passa de 100% (${Math.round(100 * a.ocupado / a.disponivel)}%): os atendimentos não cabem no tempo da faixa. Confira os atendimentos, a duração ou o número de barbeiros. Isso não aparece no sistema, que mede a ocupação pelos minutos marcados na agenda.</p>`;
-      $('conta').innerHTML = h + '<p class="caixa">A ocupação não fica abaixo de 30%: esta faixa segue com o preço normal, sem sugestão de promoção.</p>';
+      if (a.ocupado > a.disponivel) px += `<p class="caixa caixa-aviso">Pela fórmula, a ocupação passa de 100% (${Math.round(100 * a.ocupado / a.disponivel)}%): os atendimentos não cabem no tempo da faixa. Confira os atendimentos, a duração ou o número de barbeiros.</p>`;
+      $('conta').innerHTML = h + '<p class="caixa">A ocupação não fica abaixo de 30%: esta faixa segue com o preço normal, sem promoção.</p>' + px;
       return;
     }
-    if (a.tipo === 'sem-custo') { $('conta').innerHTML = h + '<p class="caixa caixa-aviso">Informe o custo do produto: sem ele não dá para saber o desconto que mantém o lucro. No sistema, a promoção deste combo fica bloqueada.</p>'; return; }
-    if (a.tipo === 'invalido') { $('conta').innerHTML = h + '<p class="caixa">Com o preço cheio em zero, não há desconto a calcular.</p>'; return; }
+    if (a.tipo === 'sem-custo') { $('conta').innerHTML = h + '<p class="caixa caixa-aviso">Informe o custo do produto: sem ele não dá para saber o desconto que mantém o lucro. No sistema, a promoção deste combo fica bloqueada.</p>' + px; return; }
+    if (a.tipo === 'invalido') { $('conta').innerHTML = h + '<p class="caixa">Com o preço cheio em zero, não há desconto a calcular.</p>' + px; return; }
 
     const g = cfg.g, P = a.P, v = a.v;
     const semMargem = a.tipo === 'sem-margem';
     const passa = a.tipo === 'ok' && g > a.cabem;
-    const sob = semMargem ? 'custo ≥ preço cheio'
-      : a.tipo === 'ok' ? `${passa ? 'sugestão do sistema, sem conferir a capacidade; ' : ''}o campo abaixo aceita até ${a.limitePct}%`
-        : `o combo já dá ${c.pct}%`;
-    h += `<section class="bloco"><h3>O limite que mantém o lucro</h3><dl class="linhas">
+    let pl = `<section class="bloco"><h3>O limite que mantém o lucro</h3><dl class="linhas">
       ${linha('g: clientes novos por semana', String(g), 'estimativa do dono, de 2 a 6')}
       ${linha('Parcela de clientes novos', textoPct(emDecimos({ num: g * a.S, den: a.A + g * a.S })), `g ÷ (x + g) = ${g} ÷ (${textoX(a)} + ${g})`)}
-      ${linha('Margem do combo', semMargem ? '0%' : textoPct(emDecimos({ num: P - v, den: P })), `(P − v) ÷ P = (${reais(P)} − ${reais(v)}) ÷ ${reais(P)}`)}
-      <div class="destaque"><dt>Desconto máximo<span class="formula">parcela × margem</span></dt><dd><span class="grande">${textoPct(a.limiteDecimos)}</span><span class="sob">${sob}</span></dd></div>`;
+      ${linha('Margem do combo', semMargem ? '0%' : textoPct(emDecimos({ num: P - v, den: P })), `(P − v) ÷ P = (${reais(P)} − ${reais(v)}) ÷ ${reais(P)}`)}`;
 
     if (a.tipo === 'sem-espaco' || a.tipo === 'sem-margem') {
+      const sob = semMargem ? 'custo ≥ preço cheio' : `o combo já dá ${c.pct}%`;
       const motivo = semMargem
         ? 'O custo do produto é igual ou maior que o preço cheio: não sobra margem para desconto.'
         : `O campo aceitaria no máximo ${a.limitePct}% (o limite exato é ${textoPct(a.limiteDecimos)}), e isso não passa do desconto que o combo já dá (${c.pct}%). A promoção não mudaria o preço.`;
-      $('conta').innerHTML = h + `</dl><p class="caixa">${motivo}</p></section>`;
+      pl += `<div class="destaque"><dt>Desconto máximo<span class="formula">parcela × margem</span></dt><dd><span class="grande">${textoPct(a.limiteDecimos)}</span><span class="sob">${sob}</span></dd></div>`;
+      $('conta').innerHTML = h + px + pl + `</dl><p class="caixa">${motivo}</p></section>`;
       return;
     }
 
-    h += linha('C: atendimentos que cabem na faixa, por semana', String(a.C), `parte inteira de ${bandaMin} min ÷ ${cfg.duracao} min, × ${nBarbeiros()}`)
+    pl += linha('Desconto máximo', textoPct(a.limiteDecimos), 'parcela × margem')
+      + linha('C: atendimentos que cabem na faixa, por semana', String(a.C), `parte inteira de ${bandaMin} min ÷ ${cfg.duracao} min, × ${nBarbeiros()}`)
       + linha('Clientes novos que cabem', `${a.cabem} ${g <= a.cabem ? pill('ok', `x + g = ${num3(a.x + g)} ≤ ${a.C}`) : pill('aviso', `x + g = ${num3(a.x + g)} > ${a.C}`)}`, `parte inteira de C − x = ${a.C} − ${textoX(a)}`);
-    if (passa) {
-      const frCab = a.frCab;
-      h += `<div class="destaque"><dt>Desconto máximo com a capacidade<span class="formula">o artigo troca g por ${a.cabem}, o que cabe na faixa</span></dt><dd><span class="grande">${frCab ? textoPct(emDecimos(frCab)) : '—'}</span><span class="sob">${frCab ? `pelo artigo, acima de ${limiteDoCampo(frCab)}% o lucro cai` : 'não cabe cliente novo'}</span></dd></div>`;
-    }
-    h += '</dl>';
-    if (passa) {
-      const quantos = a.cabem === 0 ? 'não cabe nenhum atendimento novo' : a.cabem === 1 ? 'só cabe 1' : `só cabem ${a.cabem}`;
-      h += `<p class="caixa caixa-aviso">A estimativa de ${g} clientes novos passa do tempo livre da faixa: ${quantos}. O sistema não faz esta conferência, e o campo abaixo continua aceitando o valor dele.</p>`;
-    }
+    if (passa) pl += linha('Desconto máximo com a capacidade', a.frCab ? textoPct(emDecimos(a.frCab)) : '—', `o artigo troca g por ${a.cabem}, o que cabe na faixa`);
+    pl += '</dl>';
     if (a.A === 0) {
-      h += `<p class="caixa">Ninguém vinha pagando o preço cheio nesta faixa (x = 0). Sem lucro a proteger, a conta só impede vender abaixo do custo: o limite vira a margem do combo${inteiroAte(a.fr) > REGRA.teto ? ', até o teto de 90%' : ''}.</p>`;
+      pl += `<p class="caixa">Ninguém vinha pagando o preço cheio nesta faixa (x = 0). Sem lucro a proteger, a conta só impede vender abaixo do custo: o limite vira a margem do combo${inteiroAte(a.fr) > REGRA.teto ? ', até o teto de 90%' : ''}.</p>`;
     } else if (inteiroAte(a.fr) > REGRA.teto) {
-      h += '<p class="caixa">A conta passa de 90%, e o campo para no teto do sistema.</p>';
+      pl += '<p class="caixa">A conta passa de 90%, e o campo para no teto do sistema.</p>';
     }
     // Prova pela desigualdade do artigo, com o g que cabe na faixa. Sem cliente novo cabendo, não há prova.
     if (!(passa && !a.frCab)) {
       const gP = passa ? a.cabem : g, frP = passa ? a.frCab : a.fr;
       const exato = frP.num / frP.den, dP = emDecimos(frP), sem = a.x * (P - v), pd = P * (1 - exato);
       const acima = exato + 0.01 <= 1 ? (a.x + gP) * (P * (1 - exato - 0.01) - v) : null;
-      h += `<p class="caixa">Prova (critério do artigo): sem promoção, x · (P − v) = ${textoX(a)} × ${reais(P - v)} = ${reais(sem)}; no limite exato (${textoPct(dP)}${gP !== g ? `, com g = ${gP}` : ''}), (x + g) · (P(1 − d) − v) = ${num3(a.x + gP)} × (${reais(pd)} − ${reais(v)}) = ${reais((a.x + gP) * (pd - v))}.`
+      pl += `<p class="caixa">Prova (critério do artigo): sem promoção, x · (P − v) = ${textoX(a)} × ${reais(P - v)} = ${reais(sem)}; no limite exato (${textoPct(dP)}${gP !== g ? `, com g = ${gP}` : ''}), (x + g) · (P(1 − d) − v) = ${num3(a.x + gP)} × (${reais(pd)} − ${reais(v)}) = ${reais((a.x + gP) * (pd - v))}.`
         + (acima !== null ? ` Com 1 ponto percentual a mais (${textoPct(dP + 10)}), o lucro com a promoção cai para ${reais(acima)}, abaixo de ${reais(sem)}.` : '')
         + '</p>';
     }
-    h += '</section>';
+    pl += '</section>';
+
+    // O que fica à vista: o resultado e o campo do desconto.
+    let r = `<div class="resumo"><div><span class="resumo-rot">Desconto máximo</span><span class="grande">${textoPct(a.limiteDecimos)}</span><span class="sob">o sistema aceita até ${a.limitePct}%</span></div>`;
+    if (passa) {
+      const quantos = a.cabem === 0 ? 'não cabe nenhum cliente novo' : a.cabem === 1 ? 'só cabe 1 cliente novo' : `só cabem ${a.cabem} clientes novos`;
+      r += `<div><span class="resumo-rot">Com a capacidade da faixa</span><span class="grande aviso">${a.frCab ? textoPct(emDecimos(a.frCab)) : '—'}</span><span class="sob">${quantos}; o sistema não confere</span></div>`;
+    }
+    r += '</div>';
 
     const min = c.pct + 1, max = a.limitePct;
     const valor = cfg.escolhido == null ? max : entre(cfg.escolhido, min, max);
     cfg.escolhido = valor;
-    h += `<section class="bloco"><h3>O desconto que o dono escolhe</h3>
+    h += r + `<section class="bloco"><h3>O desconto que o dono escolhe</h3>
       <div class="escolha"><label for="escolhido">Desconto da promoção</label>
         <span class="campo-pct"><input id="escolhido" type="number" min="${min}" max="${max}" step="1" inputmode="numeric" value="${valor}" aria-describedby="intervalo-escolha erro-escolha"><span aria-hidden="true">%</span></span>
         <span class="intervalo" id="intervalo-escolha">de ${min}% a ${max}%</span></div>
@@ -564,8 +579,8 @@ td{padding:0}
       <p class="erro" id="erro-escolha" aria-live="polite" hidden></p>
       <dl class="linhas" id="linhas-escolha"></dl>
       <p class="dica" id="dica-cap" hidden></p>
-      <p class="dica">No painel, o campo é o mesmo e o botão Ativar… pede confirmação antes de gravar. As linhas acima, de lucro com e sem a promoção e de clientes novos necessários (a leitura inversa do artigo), só aparecem aqui: o sistema ainda não mostra essa conta. Aqui nada é gravado.</p>
-    </section>`;
+    </section>
+    <details class="passos" id="passos"${cfg.passos ? ' open' : ''}><summary>Ver a conta passo a passo</summary><div class="passos-in">${px}${pl}</div></details>`;
     $('conta').innerHTML = h;
     atualizarEscolha(true);
   }
@@ -608,8 +623,8 @@ td{padding:0}
     const comparado = com - sem > 0.5 ? pill('ok', 'maior') : com - sem >= -0.5 ? pill('ok', 'igual') : pill('aviso', 'menor');
     linhas.innerHTML = linha('Lucro da faixa por semana, sem promoção', reais(sem), 'x · (P − v)')
       + linha('Com a promoção', `${reais(com)} ${comparado}`, `(x + g) · (preço − v), com g = ${gEf}${gEf < g ? ', o que cabe na faixa' : ''}`)
-      + linha(`Leitura inversa: clientes novos que o desconto precisa trazer ${pill('neutro', 'só no simulador')}`, `${bastam} ${cap}`,
-        `g ≥ x · d · P ÷ (P(1 − d) − v), com P(1 − d) = preço: ${textoX(a)} × (${reais(P)} − ${reais(preco)}) ÷ (${reais(preco)} − ${reais(v)})${capTxt}`);
+      + linha('Clientes novos que esse desconto precisa trazer', `${bastam} ${cap}`,
+        `leitura inversa: g ≥ x · d · P ÷ (P(1 − d) − v)${capTxt ? `; cabem ${a.cabem}` : ""}`);
     if (gEf < g) {
       dicaCap.textContent = a.frCab
         ? `O sistema aceita até ${a.limitePct}%, mas com só ${a.cabem} ${a.cabem === 1 ? 'cliente novo cabendo' : 'clientes novos cabendo'} na faixa, acima de ${limiteDoCampo(a.frCab)}% o lucro cai.`
@@ -739,6 +754,8 @@ td{padding:0}
     const aba = e.target.closest('[data-vista]');
     if (aba && aba.dataset.vista !== cfg.vista) { cfg.vista = aba.dataset.vista; renderTudo(); }
   });
+  // Lembra se o passo a passo está aberto, porque a conta é redesenhada a cada mudança.
+  document.addEventListener('toggle', (e) => { if (e.target.id === 'passos') cfg.passos = e.target.open; }, true);
   CAMPOS_COMBO.forEach((id) => $(id).addEventListener('input', lerCombo));
   $('g').addEventListener('change', () => { cfg.g = entre(inteiro($('g').value, 4), 2, 6); renderTudo(); });
   $('barbeiros').addEventListener('input', () => { cfg.barbeiros = entre(inteiro($('barbeiros').value, 1), 1, 10); renderTudo(); });
